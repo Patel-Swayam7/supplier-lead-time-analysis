@@ -5,7 +5,7 @@ This project looks at how long suppliers really take to deliver, and how often t
 The output is the kind of thing a supply planner uses day to day:
 - A lead time table by shipment mode and country, to plan with
 - A vendor scorecard showing who delivers late
-- A guide for building the same scorecard as a one page Power BI report
+- A one page Power BI vendor scorecard, plus a guide for rebuilding it
 
 ## The problem
 
@@ -146,6 +146,21 @@ Volume alone doesn't explain it. S. BUYS WHOLESALER ships about as many lines as
 - Cipla: 13.1%
 - Orgenics: 13.0%
 
+## Power BI vendor scorecard
+
+I built the scorecard as a one page report in Power BI (in the browser version, since I'm on a Mac). It reads the cleaned line level file, and the card numbers match the Python run: 10,324 lines, 88.51% on time, 1,186 late lines, 92 day median and 208 day 90th percentile lead time.
+
+![Vendor scorecard](docs/vendor_scorecard.png)
+
+How to read it:
+- **Top row:** overall KPIs for all lines.
+- **Left:** late lines by vendor. The SCMS warehouses are left out, so this only ranks real vendors.
+- **Right:** the vendor table, sorted by late lines, with late rate, on time %, share of vendor late lines and lead time.
+- **Bottom left:** median vs 90th percentile lead time by shipment mode. The gap between the two bars is the extra buffer a planner would need.
+- **Bottom right:** on time % by year, split into direct from vendor and from SCMS warehouse. Warehouse lines fell to 63.8% on time in 2011 and 62.6% in 2014, while direct from vendor lines stayed at 87.9% and 98.0% in those years. That matches the finding that most late lines came from the warehouses.
+
+The steps and DAX measures are in `docs/power_bi_scorecard_guide.md`. The .pbix file isn't in the repo because it contains the full line level data (see "Data" above).
+
 ## Limitations
 
 - **Lead time covers 4,587 of the 10,324 lines (44%).** Warehouse lines have no PO to vendor date, so the original vendor's lead time for those lines can't be measured.
@@ -166,7 +181,9 @@ supplier-lead-time-analysis/
   sql/
     delivery_queries.sql         the same counts and on time numbers in SQL
   docs/
-    power_bi_scorecard_guide.md  how to build the one page vendor scorecard in Power BI
+    power_bi_scorecard_guide.md  how the one page vendor scorecard is built in Power BI
+    vendor_scorecard.png         picture of the finished scorecard
+  powerbi/                       the .pbix file goes here (not included)
   outputs/
     supplier_lead_time_analysis.xlsx
     lead_time_by_mode.csv
@@ -204,4 +221,4 @@ The workbook has seven sheets:
 
    The second script builds `outputs/supplier_lead_time_analysis.xlsx`.
 4. Optional: run `sqlite3 data/shipments.db < sql/delivery_queries.sql`. It gives the same line count, on time percent and vendor late lines as the Python script.
-5. For the Power BI scorecard, follow `docs/power_bi_scorecard_guide.md`.
+5. For the Power BI scorecard, load `outputs/shipment_lines_clean.csv` and follow `docs/power_bi_scorecard_guide.md`.

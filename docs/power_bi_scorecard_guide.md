@@ -1,50 +1,54 @@
 # Power BI build guide: one page vendor scorecard
 
-This guide builds a single report page that answers two questions for a planner:
+This is how I built the scorecard in `docs/vendor_scorecard.png`. It answers two questions for a planner:
 - How reliable is each vendor?
 - What lead time should I plan with?
 
-It uses the cleaned line level file that `src/lead_time_analysis.py` creates.
-
-You need Power BI Desktop (free, Windows). On a Mac you can use Power BI in a browser through a Windows virtual machine, or build the same page on a work or school Windows computer.
+I built it in Power BI in the browser (app.powerbi.com), because Power BI Desktop only runs on Windows. The same steps work in Power BI Desktop.
 
 ## 1. Load the data
 
 1. Run `python src/lead_time_analysis.py` first, so that `outputs/shipment_lines_clean.csv` exists.
-2. In Power BI Desktop, go to **Home > Get data > Text/CSV** and pick `outputs/shipment_lines_clean.csv`.
-3. Click **Transform Data** (not Load), so you can check the column types in Power Query.
+2. In Power BI, go to **Create > CSV**, choose **Upload file**, and pick `outputs/shipment_lines_clean.csv`.
+3. On the preview screen, set **Data type detection** to **Based on entire data set**. The first 200 rows are all direct from vendor lines, so detecting types from them alone can guess wrong.
+4. Click **Next** to open Power Query.
 
-## 2. Check the columns in Power Query
+## 2. Set the column types in Power Query
 
-Set these types. Power BI usually guesses them right, but check:
+Set these types:
 
 | Column | Type |
 |---|---|
 | POSentDate, ScheduledDate, DeliveredDate | Date |
 | LeadTimeDays, DaysLate, Line Item Quantity, Line Item Value | Decimal number |
-| DeliveryYear | Whole number |
+| ID, DeliveryYear | Whole number |
 | OnTime, Late, HasLeadTime | True/False |
 | Everything else | Text |
 
 LeadTimeDays is blank for lines with no usable PO date. Leave the blanks as they are. Don't replace them with 0, or the lead time numbers will be wrong.
 
 Next, add one column that marks the SCMS warehouse lines:
-1. Go to **Add Column > Conditional Column**.
-2. Name it `VendorType`.
-3. Rule: if `Vendor` equals `SCMS from RDC`, then `Warehouse`, else `Vendor`.
+1. Go to **Add column > Custom column**.
+2. Name it `VendorType` and set the data type to Text.
+3. Use this formula:
+   ```
+   if [Vendor] = "SCMS from RDC" then "Warehouse" else "Vendor"
+   ```
 
-Click **Close & Apply**. Rename the table to `Shipments`, which makes the measures below easier to read.
+Rename the query to `Shipments` and click **Create a report**.
 
 ## 3. Create the measures
 
-Go to **Modeling > New measure** and add these one at a time:
+I wrote these in **DAX query view** and used **Update model with changes** to save them. You can also add them one at a time with **New measure**.
+
+**Overall measures**, used in the KPI cards and charts:
 
 ```
 Total Lines = COUNTROWS(Shipments)
 
-Late Lines = CALCULATE([Total Lines], Shipments[Late] = TRUE())
+Late Lines = CALCULATE(COUNTROWS(Shipments), Shipments[Late] = TRUE())
 
-On Time % = DIVIDE([Total Lines] - [Late Lines], [Total Lines])
+On Time % = DIVIDE(COUNTROWS(Shipments) - [Late Lines], COUNTROWS(Shipments))
 
 Late Rate = DIVIDE([Late Lines], [Total Lines])
 
@@ -54,94 +58,76 @@ Median Lead Time (days) =
 P90 Lead Time (days) =
     CALCULATE(PERCENTILE.INC(Shipments[LeadTimeDays], 0.9), Shipments[HasLeadTime] = TRUE())
 
-Median Days Late =
-    CALCULATE(MEDIAN(Shipments[DaysLate]), Shipments[Late] = TRUE())
+Median Days Late = CALCULATE(MEDIAN(Shipments[DaysLate]), Shipments[Late] = TRUE())
+```
 
-Share of Vendor Late Lines =
+**Card labels.** The card visual shortens big numbers to "10K". These two measures make it show the full number:
+
+```
+Shipment Lines = FORMAT([Total Lines], "#,0")
+
+Late Shipment Lines = FORMAT([Late Lines], "#,0")
+```
+
+**Vendor only measures**, used in the vendor chart and table. They return blank for the SCMS warehouse row, so it drops out of the vendor ranking without needing a filter:
+
+```
+Vendor Lines = CALCULATE([Total Lines], KEEPFILTERS(Shipments[VendorType] = "Vendor"))
+
+Vendor Late Lines = CALCULATE([Late Lines], KEEPFILTERS(Shipments[VendorType] = "Vendor"))
+
+Vendor Late Rate = DIVIDE(COALESCE([Vendor Late Lines], 0), [Vendor Lines])
+
+Vendor On Time % = IF(ISBLANK([Vendor Lines]), BLANK(), 1 - [Vendor Late Rate])
+
+Vendor Share of Late Lines =
     DIVIDE(
-        [Late Lines],
+        [Vendor Late Lines],
         CALCULATE([Late Lines], ALL(Shipments[Vendor]), Shipments[VendorType] = "Vendor")
     )
 ```
 
-Set the formats in the **Measure tools** ribbon:
-- On Time %, Late Rate and Share of Vendor Late Lines: Percentage, 1 decimal
-- The lead time and days late measures: whole number
+Set these five measures to **Percentage** format:
+- On Time %
+- Late Rate
+- Vendor Late Rate
+- Vendor On Time %
+- Vendor Share of Late Lines
 
 ## 4. Lay out the page
 
-Use a 16:9 page. Top to bottom:
+The page is 1920 x 1080. I set each visual's size and position under **Format > General > Properties**.
 
-**Row 1: title and slicers**
-- Text box: "Vendor Delivery Scorecard, USAID SCMS 2006 to 2015"
-- Slicers:
-  - DeliveryYear (style: Between)
-  - Country (dropdown)
-  - Shipment Mode (dropdown)
-  - Fulfill Via (buttons)
+| Visual | Fields | Position (x, y) | Size (w x h) |
+|---|---|---|---|
+| Card | Shipment Lines, On Time %, Late Shipment Lines, Median Lead Time (days), P90 Lead Time (days) | 10, 10 | 1900 x 140 |
+| Clustered bar chart | Y axis: Vendor. X axis: Vendor Late Lines | 10, 160 | 620 x 500 |
+| Table | Vendor, Vendor Lines, Vendor Late Lines, Vendor Late Rate, Vendor On Time %, Vendor Share of Late Lines, Median Lead Time (days), P90 Lead Time (days) | 640, 160 | 1270 x 410 |
+| Clustered column chart | X axis: Shipment Mode. Y axis: Median Lead Time (days), P90 Lead Time (days). Data labels on | 10, 670 | 940 x 410 |
+| Line chart | X axis: DeliveredDate (Year only). Y axis: On Time %. Legend: Fulfill Via | 960, 670 | 950 x 410 |
 
-**Row 2: KPI cards (five cards)**
-- Total Lines
-- On Time %
-- Late Lines
-- Median Lead Time (days)
-- P90 Lead Time (days)
-
-**Row 3, left: "Which vendors cause the late lines"**
-- Visual: Clustered bar chart
-- Y axis: Vendor. X axis: Late Lines.
-- Filters on this visual:
-  - VendorType is Vendor
-  - Vendor: Top N, 10, by Late Lines
-- Sort by Late Lines, descending.
-
-**Row 3, right: vendor scorecard table**
-- Visual: Table
-- Columns:
-  - Vendor
-  - Total Lines
-  - Late Lines
-  - Late Rate
-  - On Time %
-  - Share of Vendor Late Lines
-  - Median Days Late
-  - Median Lead Time (days)
-  - P90 Lead Time (days)
-- Filters on this visual:
-  - VendorType is Vendor
-  - Total Lines is greater than or equal to 20 (hides vendors whose late rate isn't reliable)
-- Conditional formatting: on Late Rate, add a background color scale from white (low) to red (high).
-- Sort by Late Lines, descending.
-
-**Row 4, left: "Lead time to plan with, by shipment mode"**
-- Visual: Clustered column chart
-- X axis: Shipment Mode
-- Y axis: Median Lead Time (days) and P90 Lead Time (days)
-- Turn on data labels.
-
-**Row 4, right: "On time trend"**
-- Visual: Line chart
-- X axis: DeliveryYear. Y axis: On Time %.
-- Add a second line for each Fulfill Via (put Fulfill Via in Legend), so direct from vendor and warehouse lines can be compared.
+Two more settings:
+- **Table sort:** sort by Vendor Late Lines, highest first, by clicking the column header.
+- **Line chart axis:** DeliveredDate comes in as a date hierarchy. Remove Quarter, Month and Day from the X axis so only Year is left.
 
 ## 5. Check the numbers
 
-With no slicers selected, the cards should match the Python run:
+The cards should match the Python run:
 
 | Card | Expected |
 |---|---:|
-| Total Lines | 10,324 |
-| On Time % | 88.5% |
-| Late Lines | 1,186 |
+| Shipment Lines | 10,324 |
+| On Time % | 88.51% |
+| Late Shipment Lines | 1,186 |
 | Median Lead Time (days) | 92 |
 | P90 Lead Time (days) | 208 |
 
-The top three bars should be Orgenics, Ltd (98), Aurobindo Pharma Limited (94) and CIPLA LIMITED (23).
-
-If a lead time card is wrong, check that the blank LeadTimeDays weren't replaced with 0 in Power Query.
+Two more checks:
+- The table's total row should show 4,920 vendor lines, 259 late lines and 94.74% on time.
+- The top three vendors should be Orgenics, Ltd (98), Aurobindo Pharma Limited (94) and CIPLA LIMITED (23).
 
 ## 6. Save and share
 
-1. Save the file as `powerbi/vendor_scorecard.pbix`.
-2. Export a picture of the page with **File > Export > Export to PDF**, or take a screenshot. Save it as `docs/vendor_scorecard.png`.
-3. Add it to the README with `![Vendor scorecard](docs/vendor_scorecard.png)`.
+1. Save the report.
+2. Go to **File > Download this file > A copy of your report and data (.pbix)** and keep the .pbix in the `powerbi/` folder. It's gitignored because it contains the full line level data.
+3. Go to **File > Export > PDF** to get a picture of the page. I turned the PDF into `docs/vendor_scorecard.png` for the README.
