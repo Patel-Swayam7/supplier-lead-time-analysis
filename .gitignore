@@ -1,0 +1,6 @@
+data/*.csv
+data/*.db
+outputs/shipment_lines_clean.csv
+outputs/run_log.txt
+__pycache__/
+.DS_Store

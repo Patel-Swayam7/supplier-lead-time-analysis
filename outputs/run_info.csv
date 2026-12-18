@@ -1,0 +1,14 @@
+Item,Value
+raw_rows,10324
+lines_after_cleaning,10324
+lines_with_lead_time,4587
+vendor_names_in_data,73
+real_vendors,72
+countries,43
+late_lines,1186
+on_time_pct,0.8851220457187137
+median_days_late,12.0
+overall_median_lead_time,92.0
+overall_p90_lead_time,208.0
+first_delivery,2006-05-02
+last_delivery,2015-09-14

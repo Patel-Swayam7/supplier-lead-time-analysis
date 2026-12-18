@@ -1,0 +1,67 @@
+Country,Shipment Mode,Lines,MedianDays,P90Days
+Afghanistan,Air,3,153.0,180.2
+Angola,Air,4,133.5,174.6
+Benin,Air,4,30.0,42.1
+Botswana,Air,61,94.0,317.0
+Botswana,Truck,1,22.0,22.0
+Burkina Faso,Air,2,91.0,99.8
+Burundi,Air,26,83.0,161.0
+Cameroon,Air,57,60.0,132.2
+"Congo, DRC",Air,118,108.5,195.3
+"Congo, DRC",Truck,2,67.0,67.0
+Côte d'Ivoire,Air,240,101.5,239.69999999999996
+Côte d'Ivoire,Ocean,5,164.0,170.0
+Dominican Republic,Air,22,69.0,121.30000000000005
+Dominican Republic,Truck,3,50.0,50.0
+Ethiopia,Air,91,64.0,195.0
+Ethiopia,Not recorded,1,11.0,11.0
+Ethiopia,Ocean,1,218.0,218.0
+Ethiopia,Truck,1,21.0,21.0
+Ghana,Air,31,118.0,197.0
+Ghana,Ocean,2,145.0,161.0
+Guatemala,Air,8,166.5,482.0
+Guinea,Air,1,60.0,60.0
+Guyana,Air,92,53.5,125.80000000000001
+Guyana,Not recorded,1,36.0,36.0
+Haiti,Air,238,91.0,198.4000000000001
+Haiti,Ocean,83,149.0,195.2
+Haiti,Truck,6,28.5,45.0
+Kazakhstan,Air,2,40.5,51.3
+Kenya,Air,78,77.0,113.3
+Kyrgyzstan,Air,2,136.5,175.3
+Lesotho,Air,4,28.5,107.10000000000002
+Liberia,Air,6,55.5,68.5
+Malawi,Air,10,56.0,202.0
+Malawi,Ocean,4,249.5,266.0
+Mali,Air,17,68.0,178.2
+Mozambique,Air,120,109.0,182.70000000000005
+Mozambique,Ocean,4,185.0,237.0
+Namibia,Air,71,64.0,106.0
+Nigeria,Air,242,86.0,147.0
+Nigeria,Not recorded,1,35.0,35.0
+Pakistan,Air,5,164.0,540.4
+Rwanda,Air,218,83.0,248.7000000000001
+Rwanda,Ocean,20,154.0,258.9000000000002
+Senegal,Air,2,46.5,46.9
+Sierra Leone,Air,3,21.0,28.2
+South Africa,Air,132,126.0,254.40000000000003
+South Africa,Not recorded,41,3.0,78.0
+South Africa,Ocean,229,181.0,282.0
+South Africa,Truck,777,1.0,287.0
+South Sudan,Air,115,107.0,183.40000000000012
+Sudan,Air,43,114.0,158.00000000000003
+Swaziland,Air,16,82.0,249.0
+Swaziland,Ocean,2,131.5,169.5
+Tanzania,Air,202,93.0,181.20000000000005
+Tanzania,Ocean,6,57.0,138.5
+Tanzania,Truck,1,28.0,28.0
+Togo,Air,1,55.0,55.0
+Uganda,Air,194,70.5,151.40000000000003
+Uganda,Ocean,6,99.5,107.0
+Vietnam,Air,674,127.0,175.0
+Vietnam,Truck,1,26.0,26.0
+Zambia,Air,125,89.0,206.60000000000025
+Zambia,Ocean,1,190.0,190.0
+Zimbabwe,Air,87,126.0,292.20000000000016
+Zimbabwe,Air Charter,18,64.0,113.0
+Zimbabwe,Ocean,3,118.0,132.4

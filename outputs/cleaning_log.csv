@@ -1,0 +1,6 @@
+AppliesTo,Reason,Lines
+All lines,Duplicate rows,0
+All lines,Missing or unreadable scheduled / delivered date,0
+Lead time,Shipped from SCMS warehouse (no PO to vendor date),5404
+Lead time,PO date marked 'Date Not Captured',328
+Lead time,Negative lead time (delivered before PO sent),5
